@@ -9,7 +9,7 @@ class WebsimAPI {
     // Add query parameters
     if (options.params) {
       Object.keys(options.params).forEach(key => {
-        if (options.params[key] != null) {
+        if (options.params[key] != null && options.params[key] !== '') {
           url.searchParams.append(key, options.params[key]);
         }
       });
@@ -26,7 +26,8 @@ class WebsimAPI {
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        const errorData = await response.json().catch(() => null);
+        throw new Error(errorData?.message || `HTTP error! status: ${response.status}`);
       }
 
       const data = await response.json();

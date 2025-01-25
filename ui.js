@@ -19,7 +19,9 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.api-form').forEach(form => {
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      
       const endpoint = form.dataset.endpoint;
+      const method = form.dataset.method || 'GET';
       const resultDiv = form.nextElementSibling;
       const formData = new FormData(form);
       const params = Object.fromEntries(formData.entries());
@@ -27,68 +29,39 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         resultDiv.textContent = 'Loading...';
         resultDiv.classList.add('active');
-        
+
         let result;
-        switch(endpoint) {
-          case '/user/feed':
-            result = await window.api.getUserFeed(params);
+        const paramKeys = ['first', 'last', 'before', 'after', 'range', 'feed', 'class', 'has_site', 'posted', 'sort_by', 'query', 'count'];
+        const queryParams = {};
+        paramKeys.forEach(key => {
+          if (params[key]) queryParams[key] = params[key];
+        });
+        
+        switch(method) {
+          case 'POST':
+            if (endpoint.includes('/comments')) {
+              result = await window.api.createComment(params.id, params.content, params.parent_comment_id);
+            } else if (endpoint.includes('/follow')) {
+              result = await window.api.followUser(params.user);
+            }
             break;
-          case '/feed/trending':
-            result = await window.api.getTrendingFeed(params);
+            
+          case 'DELETE':
+            if (endpoint.includes('/follow')) {
+              result = await window.api.unfollowUser(params.user);
+            }
             break;
-          case '/feed/search/{sort}/{search}':
-            const sort = params.sort;
-            const search = params.search;
-            result = await window.api.searchFeed(sort, search, params);
-            break;
-          case '/users/{user}':
-            const user = params.user;
-            result = await window.api.getUserDetails(user);
-            break;
-          case '/users/{user}/feed':
-            const userFeed = params.user;
-            result = await window.api.getUserFeedForUser(userFeed, params);
-            break;
-          case '/users/{user}/follow':
-            const followUser = params.user;
-            result = await window.api.followUser(followUser);
-            break;
-          case '/users/{user}/unfollow':
-            const unfollowUser = params.user;
-            result = await window.api.unfollowUser(unfollowUser);
-            break;
-          case '/user/followers':
-            result = await window.api.getCurrentUserFollowers(params);
-            break;
-          case '/user/following':
-            result = await window.api.getCurrentUserFollowing(params);
-            break;
-          case '/user/projects':
-            result = await window.api.getCurrentUserProjects(params);
-            break;
-          case '/projects/{id}':
-            const projectId = params.id;
-            result = await window.api.getProjectDetails(projectId);
-            break;
-          case '/sites/{id}':
-            const siteId = params.id;
-            result = await window.api.getSiteDetails(siteId);
-            break;
-          case '/projects/{id}/comments':
-            const commentProjectId = params.id;
-            result = await window.api.getCommentsForProject(commentProjectId, params);
-            break;
-          case '/projects/{id}/comments/{comment_id}/replies':
-            const replyProjectId = params.id;
-            const replyCommentId = params.comment_id;
-            result = await window.api.getRepliesForComment(replyProjectId, replyCommentId, params);
-            break;
-          case '/projects/{id}/comments/create':
-            const createCommentProjectId = params.id;
-            const commentContent = params.content;
-            const parentCommentId = params.parent_comment_id;
-            result = await window.api.createComment(createCommentProjectId, commentContent, parentCommentId);
-            break;
+            
+          default: // GET
+            let path = endpoint;
+            // Replace path parameters
+            if (path.includes('{user}')) path = path.replace('{user}', params.user);
+            if (path.includes('{id}')) path = path.replace('{id}', params.id);
+            if (path.includes('{comment_id}')) path = path.replace('{comment_id}', params.comment_id);
+            if (path.includes('{sort}')) path = path.replace('{sort}', params.sort);
+            if (path.includes('{search}')) path = path.replace('{search}', params.search);
+            
+            result = await window.api.request(path, { params: queryParams });
         }
 
         resultDiv.textContent = JSON.stringify(result, null, 2);
