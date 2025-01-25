@@ -3,6 +3,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Websim API Documentation</title>
+  <link rel="stylesheet" href="styles.css">
   <style>
     :root {
       --primary: #6366f1;
@@ -71,6 +72,43 @@
       border-radius: 8px;
       margin: 1rem 0;
     }
+
+    .code-block {
+      position: relative;
+    }
+
+    .code-block button {
+      position: absolute;
+      right: 1rem;
+      top: 0.5rem;
+      padding: 0.25rem 0.5rem;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .test-interface {
+      margin-top: 1rem;
+    }
+
+    .api-form {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    .result {
+      margin-top: 1rem;
+    }
   </style>
 </head>
 <body>
@@ -90,7 +128,8 @@
   <h2>Core API Objects</h2>
 
   <h3>Current Context</h3>
-  <pre><code>// Get current user
+  <div class="code-block">
+    <pre><code>// Get current user
 const user = await window.websim.getUser();
 
 // Get current project creator
@@ -99,6 +138,9 @@ const creator = await window.websim.getCreatedBy();
 // Get current project
 const project = await window.websim.getCurrentProject();
 // Returns: {id, title, description}</code></pre>
+    <button class="test-button" onclick="testCurrentContext()">Test Current Context</button>
+    <div class="result" id="context-result"></div>
+  </div>
 
   <h2>Feed Endpoints</h2>
 
@@ -122,12 +164,66 @@ const project = await window.websim.getCurrentProject();
       <dt>class</dt>
       <dd>Filter by class</dd>
     </dl>
+    <div class="test-interface">
+      <form class="api-form" data-endpoint="/user/feed">
+        <div class="form-group">
+          <label>First:</label>
+          <input type="number" name="first" min="0" max="100" value="10">
+        </div>
+        <div class="form-group">
+          <label>Range:</label>
+          <select name="range">
+            <option value="day">day</option>
+            <option value="week">week</option>
+            <option value="month">month</option>
+            <option value="all" selected>all</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Feed:</label>
+          <select name="feed">
+            <option value="top">top</option>
+            <option value="hot" selected>hot</option>
+            <option value="multiplayer">multiplayer</option>
+          </select>
+        </div>
+        <button type="submit">Test Endpoint</button>
+      </form>
+      <div class="result"></div>
+    </div>
   </div>
 
   <div class="endpoint">
     <h3><span class="method">GET</span> /feed/trending</h3>
     <p>Get trending sites</p>
     <p>Takes same parameters as /user/feed</p>
+    <div class="test-interface">
+      <form class="api-form" data-endpoint="/feed/trending">
+        <div class="form-group">
+          <label>First:</label>
+          <input type="number" name="first" min="0" max="100" value="10">
+        </div>
+        <div class="form-group">
+          <label>Range:</label>
+          <select name="range">
+            <option value="day">day</option>
+            <option value="week">week</option>
+            <option value="month">month</option>
+            <option value="all" selected>all</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Feed:</label>
+          <select name="feed">
+            <option value="top">top</option>
+            <option value="hot" selected>hot</option>
+            <option value="multiplayer">multiplayer</option>
+          </select>
+        </div>
+        <button type="submit">Test Endpoint</button>
+      </form>
+      <div class="result"></div>
+    </div>
   </div>
 
   <div class="endpoint">
@@ -141,6 +237,23 @@ const project = await window.websim.getCurrentProject();
       <dt>search</dt>
       <dd>Search query</dd>
     </dl>
+    <div class="test-interface">
+      <form class="api-form" data-endpoint="/feed/search/{sort}/{search}">
+        <div class="form-group">
+          <label>Sort:</label>
+          <select name="sort">
+            <option value="best">best</option>
+            <option value="newest" selected>newest</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Search:</label>
+          <input type="text" name="search">
+        </div>
+        <button type="submit">Test Endpoint</button>
+      </form>
+      <div class="result"></div>
+    </div>
   </div>
 
   <h2>User Endpoints</h2>
@@ -160,12 +273,53 @@ const project = await window.websim.getCurrentProject();
     "created_at": "2023..."
   }
 }</code></pre>
+    <div class="test-interface">
+      <form class="api-form" data-endpoint="/users/{user}">
+        <div class="form-group">
+          <label>User:</label>
+          <input type="text" name="user">
+        </div>
+        <button type="submit">Test Endpoint</button>
+      </form>
+      <div class="result"></div>
+    </div>
   </div>
 
   <div class="endpoint">
     <h3><span class="method">GET</span> /users/{user}/feed</h3>
     <p>Get user's feed</p>
     <p>Takes same parameters as /user/feed</p>
+    <div class="test-interface">
+      <form class="api-form" data-endpoint="/users/{user}/feed">
+        <div class="form-group">
+          <label>User:</label>
+          <input type="text" name="user">
+        </div>
+        <div class="form-group">
+          <label>First:</label>
+          <input type="number" name="first" min="0" max="100" value="10">
+        </div>
+        <div class="form-group">
+          <label>Range:</label>
+          <select name="range">
+            <option value="day">day</option>
+            <option value="week">week</option>
+            <option value="month">month</option>
+            <option value="all" selected>all</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Feed:</label>
+          <select name="feed">
+            <option value="top">top</option>
+            <option value="hot" selected>hot</option>
+            <option value="multiplayer">multiplayer</option>
+          </select>
+        </div>
+        <button type="submit">Test Endpoint</button>
+      </form>
+      <div class="result"></div>
+    </div>
   </div>
 
   <h2>Follow System</h2>
@@ -173,11 +327,31 @@ const project = await window.websim.getCurrentProject();
   <div class="endpoint">
     <h3><span class="method">POST</span> /users/{user}/follow</h3>
     <p>Follow a user</p>
+    <div class="test-interface">
+      <form class="api-form" data-endpoint="/users/{user}/follow" data-method="POST">
+        <div class="form-group">
+          <label>User:</label>
+          <input type="text" name="user">
+        </div>
+        <button type="submit">Test Endpoint</button>
+      </form>
+      <div class="result"></div>
+    </div>
   </div>
 
   <div class="endpoint">
     <h3><span class="method">DELETE</span> /users/{user}/follow</h3>
     <p>Unfollow a user</p>
+    <div class="test-interface">
+      <form class="api-form" data-endpoint="/users/{user}/follow" data-method="DELETE">
+        <div class="form-group">
+          <label>User:</label>
+          <input type="text" name="user">
+        </div>
+        <button type="submit">Test Endpoint</button>
+      </form>
+      <div class="result"></div>
+    </div>
   </div>
 
   <div class="endpoint">
@@ -194,12 +368,40 @@ const project = await window.websim.getCurrentProject();
       <dt>count</dt>
       <dd>Boolean to return just count</dd>
     </dl>
+    <div class="test-interface">
+      <form class="api-form" data-endpoint="/user/followers">
+        <div class="form-group">
+          <label>First:</label>
+          <input type="number" name="first" min="0" max="100" value="10">
+        </div>
+        <div class="form-group">
+          <label>Count:</label>
+          <input type="checkbox" name="count">
+        </div>
+        <button type="submit">Test Endpoint</button>
+      </form>
+      <div class="result"></div>
+    </div>
   </div>
 
   <div class="endpoint">
     <h3><span class="method">GET</span> /user/following</h3>
     <p>Get users the current user follows</p>
     <p>Takes same parameters as /user/followers</p>
+    <div class="test-interface">
+      <form class="api-form" data-endpoint="/user/following">
+        <div class="form-group">
+          <label>First:</label>
+          <input type="number" name="first" min="0" max="100" value="10">
+        </div>
+        <div class="form-group">
+          <label>Count:</label>
+          <input type="checkbox" name="count">
+        </div>
+        <button type="submit">Test Endpoint</button>
+      </form>
+      <div class="result"></div>
+    </div>
   </div>
 
   <h2>Projects & Sites</h2>
@@ -227,6 +429,35 @@ const project = await window.websim.getCurrentProject();
       <dt>query</dt>
       <dd>Search query</dd>
     </dl>
+    <div class="test-interface">
+      <form class="api-form" data-endpoint="/user/projects">
+        <div class="form-group">
+          <label>First:</label>
+          <input type="number" name="first" min="0" max="100" value="10">
+        </div>
+        <div class="form-group">
+          <label>Has Site:</label>
+          <input type="checkbox" name="has_site">
+        </div>
+        <div class="form-group">
+          <label>Posted:</label>
+          <input type="checkbox" name="posted">
+        </div>
+        <div class="form-group">
+          <label>Sort By:</label>
+          <select name="sort_by">
+            <option value="updated_at">updated_at</option>
+            <option value="created_at" selected>created_at</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Query:</label>
+          <input type="text" name="query">
+        </div>
+        <button type="submit">Test Endpoint</button>
+      </form>
+      <div class="result"></div>
+    </div>
   </div>
 
   <div class="endpoint">
@@ -260,6 +491,16 @@ const project = await window.websim.getCurrentProject();
     "url": "/c/xyz789"
   }
 }</code></pre>
+    <div class="test-interface">
+      <form class="api-form" data-endpoint="/projects/{id}">
+        <div class="form-group">
+          <label>ID:</label>
+          <input type="text" name="id">
+        </div>
+        <button type="submit">Test Endpoint</button>
+      </form>
+      <div class="result"></div>
+    </div>
   </div>
 
   <div class="endpoint">
@@ -277,6 +518,16 @@ const project = await window.websim.getCurrentProject();
   "project": {Project},
   "project_revision": {ProjectRevision}
 }</code></pre>
+    <div class="test-interface">
+      <form class="api-form" data-endpoint="/sites/{id}">
+        <div class="form-group">
+          <label>ID:</label>
+          <input type="text" name="id">
+        </div>
+        <button type="submit">Test Endpoint</button>
+      </form>
+      <div class="result"></div>
+    </div>
   </div>
 
   <h2>Comments</h2>
@@ -289,6 +540,24 @@ const project = await window.websim.getCurrentProject();
   "content": "Comment text",
   "parent_comment_id": null // Optional, for replies
 }</code></pre>
+    <div class="test-interface">
+      <form class="api-form" data-endpoint="/projects/{id}/comments" data-method="POST">
+        <div class="form-group">
+          <label>ID:</label>
+          <input type="text" name="id">
+        </div>
+        <div class="form-group">
+          <label>Content:</label>
+          <textarea name="content"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Parent Comment ID:</label>
+          <input type="text" name="parent_comment_id">
+        </div>
+        <button type="submit">Test Endpoint</button>
+      </form>
+      <div class="result"></div>
+    </div>
   </div>
 
   <div class="endpoint">
@@ -308,40 +577,49 @@ const project = await window.websim.getCurrentProject();
       <dt>sort_order</dt>
       <dd>asc | desc</dd>
     </dl>
+    <div class="test-interface">
+      <form class="api-form" data-endpoint="/projects/{id}/comments">
+        <div class="form-group">
+          <label>ID:</label>
+          <input type="text" name="id">
+        </div>
+        <div class="form-group">
+          <label>First:</label>
+          <input type="number" name="first" min="0" max="100" value="10">
+        </div>
+        <div class="form-group">
+          <label>Sort By:</label>
+          <select name="sort_by">
+            <option value="created_at" selected>created_at</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Sort Order:</label>
+          <select name="sort_order">
+            <option value="asc">asc</option>
+            <option value="desc" selected>desc</option>
+          </select>
+        </div>
+        <button type="submit">Test Endpoint</button>
+      </form>
+      <div class="result"></div>
+    </div>
   </div>
 
   <div class="endpoint">
     <h3><span class="method">GET</span> /projects/{id}/comments/{comment_id}/replies</h3>
     <p>Get comment replies</p>
     <p>Takes same parameters as /projects/{id}/comments</p>
-  </div>
-
-  <script>
-    // Add copy buttons to code blocks
-    document.querySelectorAll('pre').forEach(block => {
-      const button = document.createElement('button');
-      button.innerText = 'Copy';
-      button.style.position = 'absolute';
-      button.style.right = '1rem';
-      button.style.top = '0.5rem';
-      button.style.padding = '0.25rem 0.5rem';
-      button.style.background = '#fff';
-      button.style.border = '1px solid #e5e7eb';
-      button.style.borderRadius = '4px';
-      button.style.cursor = 'pointer';
-      
-      block.style.position = 'relative';
-      block.appendChild(button);
-      
-      button.addEventListener('click', () => {
-        const code = block.querySelector('code');
-        navigator.clipboard.writeText(code.innerText);
-        button.innerText = 'Copied!';
-        setTimeout(() => button.innerText = 'Copy', 2000);
-      });
-    });
-  </script>
-
-<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
-</body>
-</html>
+    <div class="test-interface">
+      <form class="api-form" data-endpoint="/projects/{id}/comments/{comment_id}/replies">
+        <div class="form-group">
+          <label>ID:</label>
+          <input type="text" name="id">
+        </div>
+        <div class="form-group">
+          <label>Comment ID:</label>
+          <input type="text" name="comment_id">
+        </div>
+        <div class="form-group">
+          <label>First:</label>
+          <input t<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
