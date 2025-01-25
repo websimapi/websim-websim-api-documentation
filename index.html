@@ -1,0 +1,347 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Websim API Documentation</title>
+  <style>
+    :root {
+      --primary: #6366f1;
+      --bg: #fafafa;
+      --text: #1f2937;
+      --code-bg: #f3f4f6;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      color: var(--text);
+      background: var(--bg);
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    h1, h2, h3 {
+      color: var(--primary);
+    }
+
+    code {
+      background: var(--code-bg);
+      padding: 0.2em 0.4em;
+      border-radius: 3px;
+      font-size: 0.9em;
+    }
+
+    pre {
+      background: var(--code-bg);
+      padding: 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+
+    .endpoint {
+      margin-bottom: 2rem;
+      padding: 1rem;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+    }
+
+    .method {
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    dl {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1rem;
+    }
+
+    dt {
+      font-weight: bold;
+    }
+
+    dd {
+      margin: 0;
+    }
+
+    .note {
+      background: #fef3c7;
+      padding: 1rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Websim API Documentation</h1>
+
+  <div class="note">
+    <strong>Key Information:</strong>
+    <ul>
+      <li>Site links format: <code>https://websim.ai/c/${site_id}</code></li>
+      <li>Project links format: <code>https://websim.ai/p/${project_id}</code></li>
+      <li>Site images: <code>https://images.websim.ai/v1/site/${site_id}/600</code></li>
+      <li>User avatars: <code>https://images.websim.ai/avatar/${username}</code></li>
+      <li>User profiles: <code>https://websim.ai/@${username}</code></li>
+    </ul>
+  </div>
+
+  <h2>Core API Objects</h2>
+
+  <h3>Current Context</h3>
+  <pre><code>// Get current user
+const user = await window.websim.getUser();
+
+// Get current project creator
+const creator = await window.websim.getCreatedBy();
+
+// Get current project
+const project = await window.websim.getCurrentProject();
+// Returns: {id, title, description}</code></pre>
+
+  <h2>Feed Endpoints</h2>
+
+  <div class="endpoint">
+    <h3><span class="method">GET</span> /user/feed</h3>
+    <p>Get current user's feed</p>
+    <h4>Query Parameters:</h4>
+    <dl>
+      <dt>first/last</dt>
+      <dd>Number of items (0-100)</dd>
+      
+      <dt>before/after</dt>
+      <dd>Cursor for pagination</dd>
+      
+      <dt>range</dt>
+      <dd>day | week | month | all</dd>
+      
+      <dt>feed</dt>
+      <dd>top | hot | multiplayer</dd>
+      
+      <dt>class</dt>
+      <dd>Filter by class</dd>
+    </dl>
+  </div>
+
+  <div class="endpoint">
+    <h3><span class="method">GET</span> /feed/trending</h3>
+    <p>Get trending sites</p>
+    <p>Takes same parameters as /user/feed</p>
+  </div>
+
+  <div class="endpoint">
+    <h3><span class="method">GET</span> /feed/search/{sort}/{search}</h3>
+    <p>Search feed</p>
+    <h4>Path Parameters:</h4>
+    <dl>
+      <dt>sort</dt>
+      <dd>best | newest</dd>
+      
+      <dt>search</dt>
+      <dd>Search query</dd>
+    </dl>
+  </div>
+
+  <h2>User Endpoints</h2>
+
+  <div class="endpoint">
+    <h3><span class="method">GET</span> /users/{user}</h3>
+    <p>Get user details by username or id</p>
+    <pre><code>// Example response
+{
+  "user": {
+    "id": "uuid",
+    "username": "username", 
+    "avatar_url": "https://...",
+    "description": "Bio",
+    "twitter": "handle",
+    "discord_username": "username",
+    "created_at": "2023..."
+  }
+}</code></pre>
+  </div>
+
+  <div class="endpoint">
+    <h3><span class="method">GET</span> /users/{user}/feed</h3>
+    <p>Get user's feed</p>
+    <p>Takes same parameters as /user/feed</p>
+  </div>
+
+  <h2>Follow System</h2>
+
+  <div class="endpoint">
+    <h3><span class="method">POST</span> /users/{user}/follow</h3>
+    <p>Follow a user</p>
+  </div>
+
+  <div class="endpoint">
+    <h3><span class="method">DELETE</span> /users/{user}/follow</h3>
+    <p>Unfollow a user</p>
+  </div>
+
+  <div class="endpoint">
+    <h3><span class="method">GET</span> /user/followers</h3>
+    <p>Get current user's followers</p>
+    <h4>Query Parameters:</h4>
+    <dl>
+      <dt>first/last</dt>
+      <dd>Number of items (0-100)</dd>
+      
+      <dt>before/after</dt>
+      <dd>Cursor for pagination</dd>
+      
+      <dt>count</dt>
+      <dd>Boolean to return just count</dd>
+    </dl>
+  </div>
+
+  <div class="endpoint">
+    <h3><span class="method">GET</span> /user/following</h3>
+    <p>Get users the current user follows</p>
+    <p>Takes same parameters as /user/followers</p>
+  </div>
+
+  <h2>Projects & Sites</h2>
+
+  <div class="endpoint">
+    <h3><span class="method">GET</span> /user/projects</h3>
+    <p>Get current user's projects</p>
+    <h4>Query Parameters:</h4>
+    <dl>
+      <dt>first/last</dt>
+      <dd>Number of items (0-100)</dd>
+      
+      <dt>before/after</dt>
+      <dd>Cursor for pagination</dd>
+      
+      <dt>has_site</dt>
+      <dd>Filter to projects with sites</dd>
+      
+      <dt>posted</dt>
+      <dd>Filter to posted projects</dd>
+      
+      <dt>sort_by</dt>
+      <dd>updated_at | created_at</dd>
+      
+      <dt>query</dt>
+      <dd>Search query</dd>
+    </dl>
+  </div>
+
+  <div class="endpoint">
+    <h3><span class="method">GET</span> /projects/{id}</h3>
+    <p>Get project details</p>
+    <pre><code>// Example response
+{
+  "project": {
+    "id": "abc123",
+    "title": "My Project",
+    "created_by": {User},
+    "created_at": "2023...",
+    "updated_at": "2023...",
+    "visibility": "public" | "private" | "unlisted",
+    "stats": {
+      "views": 100,
+      "likes": 50,
+      "comments": 25
+    }
+  },
+  "project_revision": {
+    "id": "uuid",
+    "version": 1,
+    "created_at": "2023...",
+    "site_id": "xyz789"
+  },
+  "site": {
+    "id": "xyz789", 
+    "title": "My Site",
+    "state": "done",
+    "url": "/c/xyz789"
+  }
+}</code></pre>
+  </div>
+
+  <div class="endpoint">
+    <h3><span class="method">GET</span> /sites/{id}</h3>
+    <p>Get site details</p>
+    <pre><code>// Example response
+{
+  "site": {
+    "id": "xyz789",
+    "title": "My Site",
+    "state": "done",
+    "owner": {User},
+    "url": "/c/xyz789"
+  },
+  "project": {Project},
+  "project_revision": {ProjectRevision}
+}</code></pre>
+  </div>
+
+  <h2>Comments</h2>
+
+  <div class="endpoint">
+    <h3><span class="method">POST</span> /projects/{id}/comments</h3>
+    <p>Create a comment</p>
+    <h4>Request Body:</h4>
+    <pre><code>{
+  "content": "Comment text",
+  "parent_comment_id": null // Optional, for replies
+}</code></pre>
+  </div>
+
+  <div class="endpoint">
+    <h3><span class="method">GET</span> /projects/{id}/comments</h3>
+    <p>Get project comments</p>
+    <h4>Query Parameters:</h4>
+    <dl>
+      <dt>first/last</dt>
+      <dd>Number of items (0-100)</dd>
+      
+      <dt>before/after</dt>
+      <dd>Cursor for pagination</dd>
+      
+      <dt>sort_by</dt>
+      <dd>created_at</dd>
+      
+      <dt>sort_order</dt>
+      <dd>asc | desc</dd>
+    </dl>
+  </div>
+
+  <div class="endpoint">
+    <h3><span class="method">GET</span> /projects/{id}/comments/{comment_id}/replies</h3>
+    <p>Get comment replies</p>
+    <p>Takes same parameters as /projects/{id}/comments</p>
+  </div>
+
+  <script>
+    // Add copy buttons to code blocks
+    document.querySelectorAll('pre').forEach(block => {
+      const button = document.createElement('button');
+      button.innerText = 'Copy';
+      button.style.position = 'absolute';
+      button.style.right = '1rem';
+      button.style.top = '0.5rem';
+      button.style.padding = '0.25rem 0.5rem';
+      button.style.background = '#fff';
+      button.style.border = '1px solid #e5e7eb';
+      button.style.borderRadius = '4px';
+      button.style.cursor = 'pointer';
+      
+      block.style.position = 'relative';
+      block.appendChild(button);
+      
+      button.addEventListener('click', () => {
+        const code = block.querySelector('code');
+        navigator.clipboard.writeText(code.innerText);
+        button.innerText = 'Copied!';
+        setTimeout(() => button.innerText = 'Copy', 2000);
+      });
+    });
+  </script>
+
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
