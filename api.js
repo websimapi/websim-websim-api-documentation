@@ -9,7 +9,7 @@ class WebsimAPI {
     // Add query parameters
     if (options.params) {
       Object.keys(options.params).forEach(key => {
-        if (options.params[key] != null && options.params[key] !== '') {
+        if (options.params[key] != null) {
           url.searchParams.append(key, options.params[key]);
         }
       });
@@ -26,8 +26,7 @@ class WebsimAPI {
       });
 
       if (!response.ok) {
-        const errorData = await response.json().catch(() => null);
-        throw new Error(errorData?.message || `HTTP error! status: ${response.status}`);
+        throw new Error(`HTTP error! status: ${response.status}`);
       }
 
       const data = await response.json();
@@ -61,7 +60,7 @@ class WebsimAPI {
     return this.request('/feed/trending', { params });
   }
 
-  async searchFeed(sort, search, params) {
+  async searchFeed(sort, search, params = {}) {
     return this.request(`/feed/search/${sort}/${search}`, { params });
   }
 
@@ -70,7 +69,7 @@ class WebsimAPI {
     return this.request(`/users/${username}`);
   }
 
-  async getUserFeed(username, params) {
+  async getUserFeed(username, params = {}) {
     return this.request(`/users/${username}/feed`, { params });
   }
 
